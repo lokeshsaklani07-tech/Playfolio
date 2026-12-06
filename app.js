@@ -116,6 +116,8 @@
     cpu:       `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></svg>`,
     database:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>`,
     workflow:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="6" height="4" rx="1"/><rect x="16" y="3" width="6" height="4" rx="1"/><rect x="9" y="10" width="6" height="4" rx="1"/><rect x="2" y="17" width="6" height="4" rx="1"/><rect x="16" y="17" width="6" height="4" rx="1"/><path d="M5 7v2.5a1 1 0 0 0 1 1h4M19 7v2.5a1 1 0 0 1-1 1h-4M12 14v1.5a1 1 0 0 1-1 1H5M12 14v1.5a1 1 0 0 0 1 1h6" stroke-linecap="round"/></svg>`,
+    globe:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/></svg>`,
+    briefcase: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18" stroke-linecap="round"/></svg>`,
     music:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
   };
 
@@ -502,11 +504,31 @@
     const slides = CAROUSEL_PROJECTS.map((p, i) => renderCarouselSlide(p, i)).join("");
     const dots   = buildCarouselDots();
 
+    const quickPicks = DATA.projects.slice(0, 4);
+
     return `
       <section class="view-section">
         <div class="greeting-row">
           <h1 class="greeting-title">${esc(profile.greetingTitle || "Hello, there!")}</h1>
           <p class="greeting-sub">${esc(profile.greetingSubtitle || "Let's build something amazing today.")}</p>
+        </div>
+
+        <!-- Quick Picks Grid -->
+        <div class="section-header" style="margin-bottom:10px;">
+          <h2 class="section-title" style="font-size:1.05rem;">Quick Picks</h2>
+          <button id="btn-shuffle-project" class="section-link" type="button">Shuffle Project</button>
+        </div>
+        <div class="quick-grid">
+          ${quickPicks.map(p => `
+            <div class="quick-card" data-open-project="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.title)}">
+              <div class="quick-art" style="${getCoverStyle(p)}">${renderCover(p)}</div>
+              <div class="quick-meta">
+                <span class="quick-name">${esc(p.title)}</span>
+                <span class="quick-cat">${esc(p.category)}</span>
+              </div>
+              <span class="quick-play" aria-hidden="true">${IC.play}</span>
+            </div>
+          `).join("")}
         </div>
 
         <!-- Featured Carousel -->
@@ -737,6 +759,28 @@
           </div>
         </div>
 
+        <!-- Popular Tech Stack -->
+        ${(profile.skillProficiencies || []).length ? `
+          <div class="tracklist-card" style="margin-bottom:16px;">
+            <div class="tracklist-header">
+              <span style="text-align:center">#</span>
+              <span>Popular Tech Stack</span>
+              <span style="text-align:center">Domain</span>
+              <span style="text-align:right">Level</span>
+            </div>
+            ${profile.skillProficiencies.map((s, idx) => `
+              <div class="track-row">
+                <span class="track-num">${idx + 1}</span>
+                <div>
+                  <div class="track-name">${esc(s.name)}</div>
+                </div>
+                <span class="track-tag">${esc(s.category)}</span>
+                <span class="track-dur" style="color:var(--green);font-weight:700;">${esc(s.level)}</span>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+
         <!-- Education -->
         ${profile.education ? `
           <div class="panel-card" style="margin-bottom:16px;">
@@ -926,8 +970,13 @@
       return;
     }
 
-    // Hero play
+    // Hero play & shuffle project
     if (target.closest("#btn-hero-play")) { togglePlay(); return; }
+    if (target.closest("#btn-shuffle-project")) {
+      const pick = DATA.projects[Math.floor(Math.random() * DATA.projects.length)];
+      if (pick) navigate("project", pick.id);
+      return;
+    }
 
     // Carousel buttons
     if (target.closest("#btn-carousel-prev")) { goCarousel(state.carouselIdx - 1); return; }
@@ -990,9 +1039,15 @@
     document.addEventListener("keydown", e => {
       const tag = document.activeElement?.tagName;
       const isField = tag === "INPUT" || tag === "TEXTAREA";
-      if (e.key === "/" && !isField) { e.preventDefault(); dom.searchInput.focus(); }
+      if ((e.key === "/" && !isField) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
+        e.preventDefault(); dom.searchInput.focus(); return;
+      }
       if (e.key === "Escape" && document.activeElement === dom.searchInput) dom.searchInput.blur();
-      if (e.code === "Space" && !isField && tag !== "BUTTON" && tag !== "A") { e.preventDefault(); togglePlay(); }
+      if (!isField && tag !== "BUTTON" && tag !== "A") {
+        if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+        else if (e.code === "ArrowRight") { e.preventDefault(); nextTrack(); }
+        else if (e.code === "ArrowLeft")  { e.preventDefault(); prevTrack(); }
+      }
     });
 
     // Delegated clicks for main content and right sidebar

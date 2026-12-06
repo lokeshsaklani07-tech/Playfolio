@@ -137,6 +137,11 @@ a { color:inherit; text-decoration:none; }
 }
 .search-clear:hover { color:var(--text-100); background:rgba(255,255,255,0.1); }
 .search-clear svg { width:13px; height:13px; }
+.kbd-hint {
+  font-family:var(--mono); font-size:.66rem; font-weight:600;
+  color:var(--text-40); border:1px solid rgba(255,255,255,0.14);
+  padding:2px 6px; border-radius:4px; white-space:nowrap; flex-shrink:0;
+}
 
 .top-bar-right { display:flex; align-items:center; gap:8px; flex-shrink:0; }
 
@@ -415,6 +420,45 @@ a { color:inherit; text-decoration:none; }
 .section-link:hover { color:var(--text-100); text-decoration:underline; }
 
 .shelf-block { margin-bottom:28px; }
+
+/* Spotify Quick Picks Grid */
+.quick-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(210px,1fr));
+  gap:10px;
+  margin-bottom:26px;
+}
+.quick-card {
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.04);
+  border-radius:var(--radius-s);
+  display:flex; align-items:center; gap:11px;
+  overflow:hidden; cursor:pointer; position:relative;
+  min-width:0;
+  transition:background var(--fast);
+}
+.quick-card:hover { background:rgba(255,255,255,.14); }
+.quick-art {
+  width:52px; height:52px; flex-shrink:0;
+  display:grid; place-items:center;
+  box-shadow:4px 0 12px rgba(0,0,0,.35);
+}
+.quick-art svg { width:22px; height:22px; color:#fff; }
+.quick-meta { min-width:0; flex:1; padding-right:38px; }
+.quick-name { display:block; font-size:.82rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.quick-cat  { display:block; font-size:.7rem; color:var(--text-70); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px; }
+.quick-play {
+  position:absolute; right:8px;
+  width:32px; height:32px; border-radius:50%;
+  background:var(--green); color:#041208;
+  display:grid; place-items:center;
+  box-shadow:0 6px 14px rgba(0,0,0,.5);
+  opacity:0; transform:translateY(4px);
+  transition:opacity var(--fast), transform var(--fast), background var(--fast);
+}
+.quick-play svg { width:14px; height:14px; }
+.quick-card:hover .quick-play { opacity:1; transform:translateY(0); }
+.quick-play:hover { background:var(--green-bright); }
 
 /* Horizontal Scroll Cards (Recently Added) */
 .h-scroll-wrap {
@@ -891,6 +935,11 @@ a { color:inherit; text-decoration:none; }
   .right-sidebar { display:none; }
 
   .top-bar { padding:0 10px; border-bottom:1px solid var(--border); background:var(--bg-panel); }
+  .kbd-hint { display:none; }
+  .quick-grid { grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; }
+  .quick-art { width:44px; height:44px; }
+  .quick-meta { padding-right:10px; }
+  .quick-play { display:none; }
 
   .main-content {
     grid-area:main; border-radius:0;

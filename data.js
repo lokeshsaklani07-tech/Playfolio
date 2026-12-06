@@ -40,7 +40,7 @@ window.PLAYFOLIO_DATA = {
 
     // 2x2 Stats Grid (Right Sidebar)
     sidebarStats: [
-      { value: "6+", label: "Projects Built" },
+      { value: "8+", label: "Projects Built" },
       { value: "3+", label: "Certifications" },
       { value: "7.0", label: "First-Year CGPA" },
       { value: "100%", label: "Commitment" }
@@ -48,7 +48,7 @@ window.PLAYFOLIO_DATA = {
 
     // 4-Column Stats Row (About Me View)
     aboutStats: [
-      { value: "6+", label: "Projects Completed" },
+      { value: "8+", label: "Projects Completed" },
       { value: "3+", label: "Certifications" },
       { value: "4+", label: "Hackathons & Camps" },
       { value: "7.0", label: "CGPA" }
@@ -64,6 +64,14 @@ window.PLAYFOLIO_DATA = {
       "Llama 3.1",
       "Excel",
       "GitHub"
+    ],
+
+    // Popular Tech Stack Tracklist (About Me View)
+    skillProficiencies: [
+      { name: "Python & Data Science", category: "Core Language", level: "92%" },
+      { name: "SQL & MySQL Databases", category: "Data Engineering", level: "88%" },
+      { name: "HTML, CSS & Modern JS", category: "Frontend UI", level: "90%" },
+      { name: "Excel & Business Analytics", category: "BI & Modeling", level: "85%" }
     ],
 
     // Contact Action Rows (Right Sidebar & Mobile About View)
@@ -217,9 +225,9 @@ window.PLAYFOLIO_DATA = {
       mockupLabel: "HIPPO AI • STUDENT WORKSPACE",
       mockupMetric: "Gemma AI + Llama 3.1",
       overview:
-        "An AI-powered student assistant built to organize study notes, summarize lectures, and automate academic tasks using n8n workflows, Gemma AI, and Llama 3.1.",
+        "An AI-powered student assistant built for Graphic Era Hill University admissions, campus FAQs, study notes, and lecture summaries using n8n workflows, Gemma AI, and Llama 3.1.",
       techStack: ["Python", "n8n", "Gemma AI", "Llama 3.1", "SQL"],
-      liveDemoUrl: "https://github.com/lokeshsaklani07-tech",
+      liveDemoUrl: "https://lokeshsaklani07-tech.github.io/Playfolio/",
       githubUrl: "https://github.com/lokeshsaklani07-tech",
       tracklist: [
         {
@@ -260,10 +268,10 @@ window.PLAYFOLIO_DATA = {
       mockupLabel: "PROBABILITY • VISUAL DECK",
       mockupMetric: "Interactive Distributions",
       overview:
-        "A visual, web-based presentation and interactive explainer breaking down core probability distributions, Bayes' theorem, and decision-making under uncertainty.",
+        "A visual, web-based presentation and interactive explainer breaking down core probability distributions, Bayes' theorem, and decision-making under uncertainty for learners.",
       techStack: ["HTML/CSS", "JavaScript", "Data Science", "Probability", "GitHub"],
-      liveDemoUrl: "https://github.com/lokeshsaklani07-tech",
-      githubUrl: "https://github.com/lokeshsaklani07-tech",
+      liveDemoUrl: "https://lokeshsaklani07-tech.github.io/PRobability_PResentation/",
+      githubUrl: "https://github.com/lokeshsaklani07-tech/PRobability_PResentation",
       tracklist: [
         {
           number: 1,
@@ -386,6 +394,78 @@ window.PLAYFOLIO_DATA = {
           detail: "Classifies incoming requests with Gemma AI before routing notifications",
           tag: "AI Agent",
           duration: "02:14"
+        }
+      ]
+    },
+    {
+      id: "playfolio-os",
+      title: "Playfolio OS",
+      subtitle: "Spotify-Inspired Interactive Portfolio",
+      category: "Web Apps",
+      year: "2026",
+      featuredCarousel: false,
+      recentlyAdded: true,
+      topProject: false,
+      accentFrom: "#EC4899",
+      accentTo: "#4C0519",
+      coverIcon: "globe",
+      mockupLabel: "PLAYFOLIO OS • UI ENGINEERING",
+      mockupMetric: "Vanilla JS + CSS Grid",
+      overview:
+        "Spotify-inspired interactive portfolio featuring a persistent 3-column desktop shell, real-time project search, keyboard shortcuts, and an HTML5 audio player engine.",
+      techStack: ["HTML/CSS", "JavaScript", "CSS Grid", "UI/UX", "GitHub Pages"],
+      liveDemoUrl: "https://lokeshsaklani07-tech.github.io/Playfolio/",
+      githubUrl: "https://github.com/lokeshsaklani07-tech/Playfolio",
+      tracklist: [
+        {
+          number: 1,
+          title: "3-Column Spotify Desktop Shell",
+          detail: "Responsive grid architecture collapsing cleanly into mobile drawer and bottom nav",
+          tag: "UI/UX",
+          duration: "02:42"
+        },
+        {
+          number: 2,
+          title: "Single-Source JSON Data Layer",
+          detail: "Zero-build data.js schema editable directly from GitHub on phone or desktop",
+          tag: "Architecture",
+          duration: "02:05"
+        }
+      ]
+    },
+    {
+      id: "silage-agri-business-model",
+      title: "Silage Agri-Business Model",
+      subtitle: "Unit Economics & B2B Fodder Strategy",
+      category: "Business & Analytics",
+      year: "2026",
+      featuredCarousel: false,
+      recentlyAdded: true,
+      topProject: false,
+      accentFrom: "#D97706",
+      accentTo: "#451A03",
+      coverIcon: "briefcase",
+      mockupLabel: "SILAGE • AGRI UNIT ECONOMICS",
+      mockupMetric: "Uttarakhand Supply Chain",
+      overview:
+        "Unit-economics and supply chain financial model for bagged cattle fodder micro-units in Uttarakhand, mapping procurement, packaging margins, and B2B distribution.",
+      techStack: ["Excel", "Financial Modeling", "B2B Strategy", "Supply Chain"],
+      liveDemoUrl: "https://lokeshsaklani07-tech.github.io/Playfolio/",
+      githubUrl: "https://github.com/lokeshsaklani07-tech",
+      tracklist: [
+        {
+          number: 1,
+          title: "Micro-Unit Cost & Margin Model",
+          detail: "Excel sensitivity tables modeling raw fodder procurement vs bagged retail pricing",
+          tag: "Finance",
+          duration: "02:55"
+        },
+        {
+          number: 2,
+          title: "Regional Distribution Blueprint",
+          detail: "Last-mile B2B dairy cooperative delivery routes across hill districts",
+          tag: "Strategy",
+          duration: "02:20"
         }
       ]
     }
