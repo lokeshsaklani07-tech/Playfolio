@@ -863,7 +863,7 @@
       <section class="view-section">
         <div class="empty-state">
           <h3>No results for "${esc(q)}"</h3>
-          <p>Try searching for Python, GeoShield, Hippo AI, SQL, or Lo-Fi.</p>
+          <p>Try searching for Python, Hippo AI, Playfolio, SQL, or Deewane.</p>
           <button id="btn-clear-search" class="btn-dark-pill" type="button">Clear Search</button>
         </div>
       </section>`;

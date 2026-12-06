@@ -40,7 +40,7 @@ window.PLAYFOLIO_DATA = {
 
     // 2x2 Stats Grid (Right Sidebar)
     sidebarStats: [
-      { value: "8+", label: "Projects Built" },
+      { value: "4", label: "Projects Built" },
       { value: "3+", label: "Certifications" },
       { value: "7.0", label: "First-Year CGPA" },
       { value: "100%", label: "Commitment" }
@@ -48,9 +48,9 @@ window.PLAYFOLIO_DATA = {
 
     // 4-Column Stats Row (About Me View)
     aboutStats: [
-      { value: "8+", label: "Projects Completed" },
+      { value: "4", label: "Projects Completed" },
       { value: "3+", label: "Certifications" },
-      { value: "4+", label: "Hackathons & Camps" },
+      { value: "2+", label: "Workshops & Faculty" },
       { value: "7.0", label: "CGPA" }
     ],
 
@@ -113,35 +113,21 @@ window.PLAYFOLIO_DATA = {
         accent: "#1DB954"
       },
       {
-        id: "nss",
-        title: "NSS Bhimtal Camp",
-        note: "Community leadership & field teamwork",
-        initials: "NB",
-        accent: "#00E5FF"
-      },
-      {
         id: "iitr",
         title: "IIT Roorkee Workshop",
         note: "Hands-on tech & AI systems training",
         initials: "IR",
         accent: "#3D91F4"
-      },
-      {
-        id: "hackathon",
-        title: "Hackathon Teammates",
-        note: "Rapid prototyping & pitch sprints",
-        initials: "HT",
-        accent: "#A855F7"
       }
     ],
 
     // Currently Working On Progress Widget (Right Sidebar)
     currentlyWorkingOn: {
       heading: "CURRENTLY WORKING ON",
-      projectName: "GeoShield Uttarakhand",
-      subtitle: "Drone imagery hazard detection",
-      progress: 75,
-      projectId: "geoshield-uttarakhand"
+      projectName: "Playfolio OS",
+      subtitle: "Spotify-inspired interactive portfolio",
+      progress: 85,
+      projectId: "playfolio-os"
     },
 
     // Education
@@ -167,49 +153,6 @@ window.PLAYFOLIO_DATA = {
   // 2. PROJECTS (FEATURED CAROUSEL, RECENTLY ADDED, TOP PROJECTS & ALL PROJECTS)
   // --------------------------------------------------------------------------
   projects: [
-    {
-      id: "geoshield-uttarakhand",
-      title: "GeoShield Uttarakhand",
-      subtitle: "GIS Landslide & Flood Hazard Prototype",
-      category: "GIS & AI",
-      year: "2026",
-      featuredCarousel: true,
-      recentlyAdded: true,
-      topProject: true,
-      accentFrom: "#1DB954",
-      accentTo: "#0B3B24",
-      coverIcon: "map",
-      mockupLabel: "GIS HAZARD RADAR • UTTARAKHAND",
-      mockupMetric: "94.2% Terrain Mask",
-      overview:
-        "Interactive GIS prototype analyzing drone imagery to detect landslide and flood hazards across Uttarakhand, helping visualize terrain risk zones and early-warning layers.",
-      techStack: ["Python", "GIS Mapping", "Computer Vision", "HTML/CSS", "Data Visualization"],
-      liveDemoUrl: "https://github.com/lokeshsaklani07-tech",
-      githubUrl: "https://github.com/lokeshsaklani07-tech",
-      tracklist: [
-        {
-          number: 1,
-          title: "Drone Imagery Risk Overlay",
-          detail: "Processes aerial terrain tiles to flag slope instability and flood-prone corridors",
-          tag: "GIS / CV",
-          duration: "03:12"
-        },
-        {
-          number: 2,
-          title: "Uttarakhand Zone Dashboard",
-          detail: "Interactive regional filter highlighting high-sensitivity mountain districts",
-          tag: "Frontend",
-          duration: "02:45"
-        },
-        {
-          number: 3,
-          title: "Early Alert Scoring",
-          detail: "Combines elevation slope gradients with rainfall intensity thresholds",
-          tag: "Analytics",
-          duration: "02:18"
-        }
-      ]
-    },
     {
       id: "hippo-ai",
       title: "Hippo AI",
@@ -290,86 +233,14 @@ window.PLAYFOLIO_DATA = {
       ]
     },
     {
-      id: "lm741-op-amp-circuit",
-      title: "LM741 Op-Amp Circuit",
-      subtitle: "Analog Signal Conditioning & Lab Study",
-      category: "Hardware & Lab",
-      year: "2025",
-      featuredCarousel: false,
-      recentlyAdded: true,
-      topProject: false,
-      accentFrom: "#F59E0B",
-      accentTo: "#78350F",
-      coverIcon: "cpu",
-      mockupLabel: "LM741 • ANALOG SIGNAL LAB",
-      mockupMetric: "Inverting & Comparator Modes",
-      overview:
-        "Practical electronics lab design and documentation exploring the classic LM741 operational amplifier in inverting, non-inverting, and voltage comparator configurations.",
-      techStack: ["LM741", "Analog Electronics", "Circuit Analysis", "Documentation"],
-      liveDemoUrl: "https://github.com/lokeshsaklani07-tech",
-      githubUrl: "https://github.com/lokeshsaklani07-tech",
-      tracklist: [
-        {
-          number: 1,
-          title: "Gain & Feedback Calibration",
-          detail: "Measured closed-loop voltage gain across resistor divider ratios",
-          tag: "Circuit",
-          duration: "02:22"
-        },
-        {
-          number: 2,
-          title: "Comparator Threshold Testing",
-          detail: "Verified clean output switching behavior for sensor-ready signals",
-          tag: "Testing",
-          duration: "01:55"
-        }
-      ]
-    },
-    {
-      id: "consumer-psychology-insights",
-      title: "Consumer Behavior Insights",
-      subtitle: "Data × Psychology Decision Explorer",
-      category: "Data Science",
-      year: "2026",
-      featuredCarousel: false,
-      recentlyAdded: false,
-      topProject: false,
-      accentFrom: "#10B981",
-      accentTo: "#064E3B",
-      coverIcon: "database",
-      mockupLabel: "CONSUMER PSYCHOLOGY • ANALYTICS",
-      mockupMetric: "Decision Pattern Matrix",
-      overview:
-        "Analytical case study combining Excel/SQL behavioral datasets with consumer psychology frameworks to explain why digital users convert, churn, or hesitate.",
-      techStack: ["SQL", "Excel", "Python", "Consumer Psychology"],
-      liveDemoUrl: "https://www.linkedin.com/in/lokesh-saklani-0b8949326/",
-      githubUrl: "https://github.com/lokeshsaklani07-tech",
-      tracklist: [
-        {
-          number: 1,
-          title: "Behavioral Funnel Queries",
-          detail: "SQL cohort analysis tracking drop-off points across user journeys",
-          tag: "SQL",
-          duration: "02:50"
-        },
-        {
-          number: 2,
-          title: "Cognitive Bias Mapping",
-          detail: "Connecting quantitative friction metrics with psychological triggers",
-          tag: "Psychology",
-          duration: "02:30"
-        }
-      ]
-    },
-    {
       id: "n8n-automation-hub",
       title: "n8n Workflow Hub",
       subtitle: "Automated Data & AI Task Pipelines",
       category: "AI & Automation",
       year: "2026",
-      featuredCarousel: false,
-      recentlyAdded: false,
-      topProject: false,
+      featuredCarousel: true,
+      recentlyAdded: true,
+      topProject: true,
       accentFrom: "#EC4899",
       accentTo: "#831843",
       coverIcon: "workflow",
@@ -432,42 +303,6 @@ window.PLAYFOLIO_DATA = {
           duration: "02:05"
         }
       ]
-    },
-    {
-      id: "silage-agri-business-model",
-      title: "Silage Agri-Business Model",
-      subtitle: "Unit Economics & B2B Fodder Strategy",
-      category: "Business & Analytics",
-      year: "2026",
-      featuredCarousel: false,
-      recentlyAdded: true,
-      topProject: false,
-      accentFrom: "#D97706",
-      accentTo: "#451A03",
-      coverIcon: "briefcase",
-      mockupLabel: "SILAGE • AGRI UNIT ECONOMICS",
-      mockupMetric: "Uttarakhand Supply Chain",
-      overview:
-        "Unit-economics and supply chain financial model for bagged cattle fodder micro-units in Uttarakhand, mapping procurement, packaging margins, and B2B distribution.",
-      techStack: ["Excel", "Financial Modeling", "B2B Strategy", "Supply Chain"],
-      liveDemoUrl: "https://lokeshsaklani07-tech.github.io/Playfolio/",
-      githubUrl: "https://github.com/lokeshsaklani07-tech",
-      tracklist: [
-        {
-          number: 1,
-          title: "Micro-Unit Cost & Margin Model",
-          detail: "Excel sensitivity tables modeling raw fodder procurement vs bagged retail pricing",
-          tag: "Finance",
-          duration: "02:55"
-        },
-        {
-          number: 2,
-          title: "Regional Distribution Blueprint",
-          detail: "Last-mile B2B dairy cooperative delivery routes across hill districts",
-          tag: "Strategy",
-          duration: "02:20"
-        }
-      ]
     }
   ],
 
@@ -477,13 +312,13 @@ window.PLAYFOLIO_DATA = {
   tracks: [
     {
       id: "track-1",
-      title: "Late Night Code",
-      artist: "Study Beats",
-      durationLabel: "03:15",
+      title: "Deewane (feat. Bir) · Daaku",
+      artist: "Navaan Sandhu",
+      durationLabel: "00:30",
       accentFrom: "#1DB954",
       accentTo: "#0B3B24",
-      coverImage: "",
-      url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+      coverImage: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/4e/0c/d2/4e0cd29d-f2c3-0d41-c33e-9ab5c9acf396/25UM1IM43859.rgb.jpg/100x100bb.jpg",
+      url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d0/c4/38/d0c43865-d80a-3a54-3bb8-271d9ae174e8/mzaf_16882632517618648753.plus.aac.p.m4a"
     },
     {
       id: "track-2",
