@@ -1232,3 +1232,17 @@ a { color:inherit; text-decoration:none; }
   .main-content { transition:none !important; }
   .eq-bars.eq-live span { animation:none !important; }
 }
+
+/* --- Badge in right sidebar (About view) --- */
+.rs-badge-wrap {
+  display:flex; justify-content:center; align-items:flex-start;
+  padding:16px 0 8px; width:100%;
+}
+.rs-badge-wrap .badge-stage {
+  padding:20px 0 10px; perspective:900px;
+}
+.rs-badge-wrap .id-badge {
+  width:224px; max-width:92%;
+}
+.rs-badge-wrap .lanyard-strap { width:54px; height:72px; }
+.rs-badge-wrap .strap-clip { width:32px; height:28px; font-size:.72rem; }

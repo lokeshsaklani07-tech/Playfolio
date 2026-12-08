@@ -415,9 +415,54 @@
   /* ------------------------------------------------------------------
      RIGHT SIDEBAR RENDER (Profile, Stats, Contacts, Progress)
   ------------------------------------------------------------------ */
-  function renderRightSidebar() {
+  function renderRightSidebar(view) {
     if (!dom.rightSidebar) return;
     const { profile } = DATA;
+
+    // About view: show the lanyard ID badge in the right panel
+    if (view === "about") {
+      dom.rightSidebar.innerHTML = `
+        <div class="rs-badge-wrap">
+          <div class="badge-stage" id="badge-stage" role="img" aria-label="ID badge: ${esc(profile.name)}, ${esc(profile.aboutRole || profile.shortRole)}, ${esc(profile.location)}">
+            <div class="lanyard-assembly" id="lanyard-assembly">
+              <div class="badge-swing">
+                <div class="lanyard-strap"><span class="strap-clip">${esc(profile.initials || "LS")}</span></div>
+                <article class="id-badge">
+                  <div class="badge-slot" aria-hidden="true"></div>
+                  <div class="badge-head">
+                    <span class="badge-avatar">${esc(profile.initials || "LS")}</span>
+                    <div class="badge-id">
+                      <span class="badge-name">${esc(profile.name)}${profile.verified ? IC.verified : ""}</span>
+                      <span class="badge-role">${esc(profile.shortRole)}</span>
+                    </div>
+                  </div>
+                  <dl class="badge-meta">
+                    <div>
+                      <dt>ROLE</dt>
+                      <dd>${esc(profile.aboutRole || profile.shortRole)}</dd>
+                    </div>
+                    <div>
+                      <dt>BASE</dt>
+                      <dd>📍 ${esc(profile.location)}</dd>
+                    </div>
+                    <div>
+                      <dt>STATUS</dt>
+                      <dd><span class="status-green-dot"></span>${esc(profile.statusText || "Open to opportunities")}</dd>
+                    </div>
+                  </dl>
+                  <div class="badge-strip">● VERIFIED · OPEN TO WORK</div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      setupCounters(dom.rightSidebar);
+      initBadge();
+      return;
+    }
+
+    // Default (Home view): profile stats panel
     const cwo = profile.currentlyWorkingOn;
     const cwProj = cwo ? DATA.projects.find(p => p.id === cwo.projectId) : null;
 
@@ -721,40 +766,6 @@
           <span class="dl-num">(01)</span><span class="dl-word">ABOUT</span>
         </div>
 
-        <!-- Interactive Lanyard ID Badge -->
-        <div class="badge-stage" id="badge-stage" role="img" aria-label="Interactive ID badge: ${esc(profile.name)}, ${esc(profile.aboutRole || profile.shortRole)}, ${esc(profile.location)}">
-          <div class="lanyard-assembly" id="lanyard-assembly">
-            <div class="badge-swing">
-              <div class="lanyard-strap"><span class="strap-clip">${esc(profile.initials || "LS")}</span></div>
-              <article class="id-badge">
-                <div class="badge-slot" aria-hidden="true"></div>
-                <div class="badge-head">
-                  <span class="badge-avatar">${esc(profile.initials || "LS")}</span>
-                  <div class="badge-id">
-                    <span class="badge-name">${esc(profile.name)}${profile.verified ? IC.verified : ""}</span>
-                    <span class="badge-role">${esc(profile.shortRole)}</span>
-                  </div>
-                </div>
-                <dl class="badge-meta">
-                  <div>
-                    <dt>ROLE</dt>
-                    <dd>${esc(profile.aboutRole || profile.shortRole)}</dd>
-                  </div>
-                  <div>
-                    <dt>BASE</dt>
-                    <dd>📍 ${esc(profile.location)}</dd>
-                  </div>
-                  <div>
-                    <dt>STATUS</dt>
-                    <dd><span class="status-green-dot"></span>${esc(profile.statusText || "Open to opportunities")}</dd>
-                  </div>
-                </dl>
-                <div class="badge-strip">● VERIFIED · OPEN TO WORK</div>
-              </article>
-            </div>
-          </div>
-        </div>
-
         <!-- Profile Hero -->
         <div class="about-hero">
           <div class="about-portrait">
@@ -1002,11 +1013,12 @@
         }
       }
 
-      // Show/hide right sidebar: only on Home view on wide screens
+      // Show/hide right sidebar: on Home or About view on wide screens
       const rr = getRoute();
       if (dom.rightSidebar) {
-        const show = rr.view === "home" && !state.searchQuery;
+        const show = (rr.view === "home" || rr.view === "about") && !state.searchQuery;
         dom.rightSidebar.style.display = show ? "" : "none";
+        if (show) renderRightSidebar(rr.view);
       }
 
       dom.mainContent.scrollTop = 0;
@@ -1387,7 +1399,7 @@
   ------------------------------------------------------------------ */
   function init() {
     renderSidebarShell();
-    renderRightSidebar();
+    renderRightSidebar("home");
     setupCounters(dom.rightSidebar);
     initFromHash();
     bindEvents();
