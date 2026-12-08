@@ -79,10 +79,10 @@ window.PLAYFOLIO_DATA = {
       {
         id: "email",
         label: "Email",
-        subtext: "lokeshsaklani@example.com",
+        subtext: "lokeshsaklani07@gmail.com",
         buttonText: "Email",
-        url: "mailto:lokeshsaklani@example.com",
-        copyValue: "lokeshsaklani@example.com",
+        url: "mailto:lokeshsaklani07@gmail.com",
+        copyValue: "lokeshsaklani07@gmail.com",
         icon: "mail"
       },
       {
@@ -145,7 +145,7 @@ window.PLAYFOLIO_DATA = {
       primaryLabel: "Connect on LinkedIn",
       primaryUrl: "https://www.linkedin.com/in/lokesh-saklani-0b8949326/",
       secondaryLabel: "Email Me",
-      secondaryEmail: "lokeshsaklani@example.com"
+      secondaryEmail: "lokeshsaklani07@gmail.com"
     }
   },
 
@@ -170,7 +170,7 @@ window.PLAYFOLIO_DATA = {
       overview:
         "An AI-powered student assistant built for Graphic Era Hill University admissions, campus FAQs, study notes, and lecture summaries using n8n workflows, Gemma AI, and Llama 3.1.",
       techStack: ["Python", "n8n", "Gemma AI", "Llama 3.1", "SQL"],
-      liveDemoUrl: "https://lokeshsaklani07-tech.github.io/Playfolio/",
+      liveDemoUrl: "https://hippo-ai-gehu.vercel.app/",
       githubUrl: "https://github.com/lokeshsaklani07-tech",
       tracklist: [
         {
