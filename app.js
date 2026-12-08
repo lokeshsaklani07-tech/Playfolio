@@ -175,7 +175,10 @@
     dom.iconPlay.classList.toggle("hidden", state.isPlaying);
     dom.iconPause.classList.toggle("hidden", !state.isPlaying);
     dom.btnPlay.setAttribute("aria-label", state.isPlaying ? "Pause" : "Play");
-    if (dom.eqMobile) dom.eqMobile.classList.toggle("is-playing", state.isPlaying);
+    if (dom.eqMobile) {
+      dom.eqMobile.classList.toggle("is-playing", state.isPlaying);
+      dom.eqMobile.classList.toggle("eq-live", state.isPlaying && !Motion.reduced);
+    }
 
     // Mute icons
     const muted = state.isMuted || state.volume === 0;
@@ -210,6 +213,7 @@
     dom.totalDuration && (dom.totalDuration.textContent = t.durationLabel || "0:00");
     dom.seekSlider && (dom.seekSlider.value = "0");
     dom.seekSlider && setSliderProgress(dom.seekSlider, 0);
+    applyTrackAccent();
     if (autoPlay) playAudio(); else { state.isPlaying = false; syncPlayerUI(); }
   }
 
@@ -265,7 +269,7 @@
       setSliderProgress(dom.seekSlider, pct);
     }
   });
-  audio.addEventListener("play",  () => { state.isPlaying = true;  syncPlayerUI(); });
+  audio.addEventListener("play",  () => { state.isPlaying = true;  syncPlayerUI(); startEqLoop(); });
   audio.addEventListener("pause", () => { state.isPlaying = false; syncPlayerUI(); });
   audio.addEventListener("ended", () => { if (!state.isRepeat) nextTrack(); });
 
@@ -513,6 +517,11 @@
           <p class="greeting-sub">${esc(profile.greetingSubtitle || "Let's build something amazing today.")}</p>
         </div>
 
+        <!-- Numbered section label -->
+        <div class="display-label" aria-hidden="true">
+          <span class="dl-num">(01)</span><span class="dl-word">WORK</span>
+        </div>
+
         <!-- Quick Picks Grid -->
         <div class="section-header" style="margin-bottom:10px;">
           <h2 class="section-title" style="font-size:1.05rem;">Quick Picks</h2>
@@ -564,6 +573,9 @@
         </div>
 
         <!-- Chill Tracks -->
+        <div class="display-label" aria-hidden="true">
+          <span class="dl-num">(02)</span><span class="dl-word">PLAY</span>
+        </div>
         <div class="shelf-block">
           <div class="section-header">
             <h2 class="section-title">Study Mix</h2>
@@ -704,6 +716,45 @@
 
     return `
       <section class="view-section">
+        <!-- Numbered section label -->
+        <div class="display-label" aria-hidden="true">
+          <span class="dl-num">(01)</span><span class="dl-word">ABOUT</span>
+        </div>
+
+        <!-- Interactive Lanyard ID Badge -->
+        <div class="badge-stage" id="badge-stage" role="img" aria-label="Interactive ID badge: ${esc(profile.name)}, ${esc(profile.aboutRole || profile.shortRole)}, ${esc(profile.location)}">
+          <div class="lanyard-assembly" id="lanyard-assembly">
+            <div class="badge-swing">
+              <div class="lanyard-strap"><span class="strap-clip">${esc(profile.initials || "LS")}</span></div>
+              <article class="id-badge">
+                <div class="badge-slot" aria-hidden="true"></div>
+                <div class="badge-head">
+                  <span class="badge-avatar">${esc(profile.initials || "LS")}</span>
+                  <div class="badge-id">
+                    <span class="badge-name">${esc(profile.name)}${profile.verified ? IC.verified : ""}</span>
+                    <span class="badge-role">${esc(profile.shortRole)}</span>
+                  </div>
+                </div>
+                <dl class="badge-meta">
+                  <div>
+                    <dt>ROLE</dt>
+                    <dd>${esc(profile.aboutRole || profile.shortRole)}</dd>
+                  </div>
+                  <div>
+                    <dt>BASE</dt>
+                    <dd>📍 ${esc(profile.location)}</dd>
+                  </div>
+                  <div>
+                    <dt>STATUS</dt>
+                    <dd><span class="status-green-dot"></span>${esc(profile.statusText || "Open to opportunities")}</dd>
+                  </div>
+                </dl>
+                <div class="badge-strip">● VERIFIED · OPEN TO WORK</div>
+              </article>
+            </div>
+          </div>
+        </div>
+
         <!-- Profile Hero -->
         <div class="about-hero">
           <div class="about-portrait">
@@ -761,6 +812,9 @@
 
         <!-- Popular Tech Stack -->
         ${(profile.skillProficiencies || []).length ? `
+          <div class="display-label" aria-hidden="true">
+            <span class="dl-num">(02)</span><span class="dl-word">STACK</span>
+          </div>
           <div class="tracklist-card" style="margin-bottom:16px;">
             <div class="tracklist-header">
               <span style="text-align:center">#</span>
@@ -796,6 +850,9 @@
         ` : ""}
 
         <!-- Contacts visible on mobile inside About -->
+        <div class="display-label" aria-hidden="true">
+          <span class="dl-num">(03)</span><span class="dl-word">CONNECT</span>
+        </div>
         <div class="panel-card" style="margin-bottom:16px;">
           <h3>Connect</h3>
           <div class="rs-contacts" style="border:none;padding:0;">
@@ -913,37 +970,68 @@
   /* ------------------------------------------------------------------
      MASTER RENDER DISPATCH
   ------------------------------------------------------------------ */
+  let renderSeq = 0;
+  let lastRouteKey = null;
+
   function renderView() {
     updateNavHighlights();
     clearInterval(state.carouselTimer);
 
-    if (state.searchQuery.trim()) {
-      dom.mainContent.innerHTML = renderSearchView(state.searchQuery);
-      return;
-    }
+    const seq = ++renderSeq;
+    const doRender = () => {
+      if (seq !== renderSeq) return;
 
-    const r = getRoute();
-    switch (r.view) {
-      case "about":    dom.mainContent.innerHTML = renderAboutView(); break;
-      case "projects": dom.mainContent.innerHTML = renderProjectsView(); break;
-      case "project":  dom.mainContent.innerHTML = renderProjectDetailView(r.projectId); break;
-      default: {
-        dom.mainContent.innerHTML = renderHomeView();
-        // Initialise carousel display after render
-        const wrap = document.getElementById("carousel-slides-wrap");
-        if (wrap) {
-          Array.from(wrap.children).forEach((el,i) => el.style.display = i===state.carouselIdx ? "flex" : "none");
+      if (state.searchQuery.trim()) {
+        dom.mainContent.innerHTML = renderSearchView(state.searchQuery);
+      } else {
+        const r = getRoute();
+        switch (r.view) {
+          case "about":    dom.mainContent.innerHTML = renderAboutView(); break;
+          case "projects": dom.mainContent.innerHTML = renderProjectsView(); break;
+          case "project":  dom.mainContent.innerHTML = renderProjectDetailView(r.projectId); break;
+          default: {
+            dom.mainContent.innerHTML = renderHomeView();
+            // Initialise carousel display after render
+            const wrap = document.getElementById("carousel-slides-wrap");
+            if (wrap) {
+              Array.from(wrap.children).forEach((el,i) => el.style.display = i===state.carouselIdx ? "flex" : "none");
+            }
+            resetCarouselTimer();
+            break;
+          }
         }
-        resetCarouselTimer();
-        break;
       }
+
+      // Show/hide right sidebar: only on Home view on wide screens
+      const rr = getRoute();
+      if (dom.rightSidebar) {
+        const show = rr.view === "home" && !state.searchQuery;
+        dom.rightSidebar.style.display = show ? "" : "none";
+      }
+
+      dom.mainContent.scrollTop = 0;
+      afterRender();
+    };
+
+    const route = getRoute();
+    const key = route.view + ":" + (route.projectId || "");
+    const canAnimate = !Motion.reduced
+      && !state.searchQuery.trim()
+      && key !== lastRouteKey
+      && !!dom.mainContent.querySelector(".view-section");
+
+    if (canAnimate) {
+      dom.mainContent.classList.add("view-exiting");
+      setTimeout(() => {
+        dom.mainContent.classList.remove("view-exiting");
+        doRender();
+      }, 150);
+    } else {
+      dom.mainContent.classList.remove("view-exiting");
+      doRender();
     }
 
-    // Show/hide right sidebar: only on Home view on wide screens
-    if (dom.rightSidebar) {
-      const show = r.view === "home" && !state.searchQuery;
-      dom.rightSidebar.style.display = show ? "" : "none";
-    }
+    if (!state.searchQuery.trim()) lastRouteKey = key;
   }
 
   /* ------------------------------------------------------------------
@@ -1110,11 +1198,197 @@
   }
 
   /* ------------------------------------------------------------------
+     INTERACTIVE BLEND — motion layer
+     (reveals, numbered sections support, tilt, counters, accent, EQ, badge)
+     All of it is inert under prefers-reduced-motion.
+  ------------------------------------------------------------------ */
+  const Motion = {
+    reduced: !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+    fine:    !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches),
+  };
+
+  const revealObserver = (!Motion.reduced && "IntersectionObserver" in window)
+    ? new IntersectionObserver((entries, obs) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) { en.target.classList.add("rv-in"); obs.unobserve(en.target); }
+        });
+      }, { root: dom.mainContent, threshold: 0.08, rootMargin: "0px 0px -40px 0px" })
+    : null;
+
+  const counterObserver = (!Motion.reduced && "IntersectionObserver" in window)
+    ? new IntersectionObserver((entries, obs) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) { runCountUp(en.target); obs.unobserve(en.target); }
+        });
+      }, { threshold: 0.5 })
+    : null;
+
+  function runCountUp(el) {
+    const finalText = el.dataset.final || el.textContent;
+    const m = finalText.match(/^\s*([\d]+(?:\.[\d]+)?)\s*(.*)$/);
+    if (!m) { el.textContent = finalText; return; }
+    const num = parseFloat(m[1]);
+    const dec = (m[1].split(".")[1] || "").length;
+    const suffix = m[2];
+    const dur = 950, t0 = performance.now();
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      el.textContent = (num * e).toFixed(dec) + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function setupCounters(scope) {
+    if (Motion.reduced || !counterObserver) return;
+    scope.querySelectorAll(".about-stat-val, .rs-stat-val").forEach((el) => {
+      if (el.dataset.counted) return;
+      el.dataset.counted = "1";
+      el.dataset.final = el.textContent.trim();
+      el.textContent = "0";
+      counterObserver.observe(el);
+    });
+  }
+
+  function initTilt() {
+    if (Motion.reduced || !Motion.fine || window.innerWidth <= 767) return;
+    dom.mainContent.querySelectorAll(".proj-card, .quick-card, .thumb-card").forEach((card) => {
+      card.addEventListener("mousemove", (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        const rx = (0.5 - py) * 6;
+        const ry = (px - 0.5) * 8;
+        card.style.transform = `perspective(700px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+        card.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
+        card.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+      });
+      card.addEventListener("mouseleave", () => { card.style.transform = ""; });
+    });
+  }
+
+  function initBadge() {
+    const stage = document.getElementById("badge-stage");
+    const asm = document.getElementById("lanyard-assembly");
+    if (!stage || !asm) return;
+    if (Motion.reduced || !Motion.fine || window.innerWidth <= 767) return;
+    stage.addEventListener("mousemove", (e) => {
+      const r = stage.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      asm.style.transform = `rotateX(${(-py * 13).toFixed(2)}deg) rotateY(${(px * 15).toFixed(2)}deg)`;
+    });
+    stage.addEventListener("mouseleave", () => { asm.style.transform = ""; });
+  }
+
+  function applyTrackAccent() {
+    const t = getTrack();
+    if (!t || !dom.mainContent) return;
+    dom.mainContent.style.setProperty("--accent-a", t.accentFrom || "#1DB954");
+    dom.mainContent.style.setProperty("--accent-b", t.accentTo   || "#0B3B24");
+  }
+
+  /* Audio-reactive EQ: real analyser when every track is same-origin
+     (otherwise a MediaElementSource would silence remote audio),
+     smooth animated fallback otherwise. */
+  let analyser = null;
+  let eqRafId = null;
+
+  function allTracksLocal() {
+    try {
+      return DATA.tracks.every((t) => new URL(t.url, location.href).origin === location.origin);
+    } catch { return false; }
+  }
+
+  function ensureAnalyser() {
+    if (analyser || !allTracksLocal()) return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      const ctx = new AC();
+      const src = ctx.createMediaElementSource(audio);
+      const an = ctx.createAnalyser();
+      an.fftSize = 64;
+      src.connect(an);
+      an.connect(ctx.destination);
+      analyser = an;
+    } catch { analyser = null; }
+    return analyser;
+  }
+
+  function startEqLoop() {
+    if (Motion.reduced || eqRafId) return;
+    ensureAnalyser();
+    if (analyser && analyser.context.state === "suspended") analyser.context.resume();
+    const buf = new Uint8Array(analyser ? analyser.frequencyBinCount : 0);
+    const step = (ts) => {
+      if (!state.isPlaying) {
+        const bs = dom.eqMobile ? dom.eqMobile.children : [];
+        for (let i = 0; i < bs.length; i++) bs[i].style.height = "";
+        eqRafId = null;
+        return;
+      }
+      const bars = dom.eqMobile ? dom.eqMobile.children : [];
+      if (!bars.length) { eqRafId = requestAnimationFrame(step); return; }
+      let levels;
+      if (analyser) {
+        analyser.getByteFrequencyData(buf);
+        const n = buf.length;
+        const bands = [[0.08, 0.3], [0.3, 0.55], [0.55, 0.85]];
+        levels = bands.map(([a, b]) => {
+          const s = Math.max(0, Math.floor(n * a)), e = Math.min(n, Math.ceil(n * b));
+          let sum = 0;
+          for (let j = s; j < e; j++) sum += buf[j];
+          return sum / Math.max(1, e - s) / 255;
+        });
+      } else {
+        const t = ts / 1000;
+        levels = [0, 1, 2].map((i) =>
+          Math.max(0, 0.35 + 0.3 * Math.sin(t * (2.6 + i * 0.8) + i * 1.9) + 0.2 * Math.sin(t * (5.2 + i * 1.3) + i))
+        );
+      }
+      for (let i = 0; i < 3 && i < bars.length; i++) {
+        bars[i].style.height = Math.max(4, Math.min(14, 4 + levels[i] * 10)).toFixed(1) + "px";
+      }
+      eqRafId = requestAnimationFrame(step);
+    };
+    eqRafId = requestAnimationFrame(step);
+  }
+
+  /* Post-render hook: reveals, counters, tilt, badge, accent */
+  const REVEAL_SELECTORS = [
+    ".greeting-row", ".display-label", ".badge-stage", ".quick-grid",
+    ".featured-carousel", ".shelf-block", ".projects-grid", ".filter-pills",
+    ".about-hero", ".about-stats-row", ".panel-card", ".tracklist-card",
+    ".work-together-banner", ".proj-detail-hero", ".proj-actions",
+    ".tech-stack", ".empty-state",
+  ].join(", ");
+
+  function afterRender() {
+    applyTrackAccent();
+    const blocks = dom.mainContent.querySelectorAll(REVEAL_SELECTORS);
+    blocks.forEach((b, i) => {
+      b.classList.add("rv");
+      b.style.setProperty("--rv-d", Math.min(i * 60, 360) + "ms");
+    });
+    if (Motion.reduced) {
+      dom.mainContent.querySelectorAll(".rv").forEach((b) => b.classList.add("rv-in"));
+    } else if (revealObserver) {
+      dom.mainContent.querySelectorAll(".rv:not(.rv-in)").forEach((b) => revealObserver.observe(b));
+    }
+    setupCounters(dom.mainContent);
+    initTilt();
+    initBadge();
+  }
+
+  /* ------------------------------------------------------------------
      BOOTSTRAP
   ------------------------------------------------------------------ */
   function init() {
     renderSidebarShell();
     renderRightSidebar();
+    setupCounters(dom.rightSidebar);
     initFromHash();
     bindEvents();
     loadTrack(0, false);
